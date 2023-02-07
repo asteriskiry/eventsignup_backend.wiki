@@ -1,5 +1,4 @@
-
-```json
+´´´
 {
   "openapi": "3.0.1",
   "info": {
@@ -13,7 +12,7 @@
     }
   ],
   "paths": {
-    "/event/edit": {
+    "/api/event/edit": {
       "put": {
         "tags": [
           "event-controller"
@@ -48,8 +47,11 @@
           "200": {
             "description": "Event editing successful."
           },
+          "401": {
+            "description": "Unauthorized."
+          },
           "404": {
-            "description": "Not Found",
+            "description": "Unable to edit. Old event not found.",
             "content": {
               "*/*": {
                 "schema": {
@@ -91,7 +93,7 @@
         }
       }
     },
-    "/event/archive/{eventId}": {
+    "/api/event/archive/{eventId}": {
       "put": {
         "tags": [
           "event-controller"
@@ -126,8 +128,11 @@
           "200": {
             "description": "Event archiving successful."
           },
+          "401": {
+            "description": "Unauthorized."
+          },
           "404": {
-            "description": "Not Found",
+            "description": "Unable to archive event. Event was not found.",
             "content": {
               "*/*": {
                 "schema": {
@@ -169,7 +174,7 @@
         }
       }
     },
-    "/admin/users/edit/": {
+    "/api/admin/users/edit/": {
       "put": {
         "tags": [
           "user-controller"
@@ -196,6 +201,9 @@
           "200": {
             "description": "User editing successful."
           },
+          "401": {
+            "description": "Unauthenticated."
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -239,7 +247,7 @@
         }
       }
     },
-    "/signup/{eventId}/add": {
+    "/api/signup/{eventId}/add": {
       "post": {
         "tags": [
           "signup-controller"
@@ -279,7 +287,7 @@
             "description": "Signup successful."
           },
           "404": {
-            "description": "Not Found",
+            "description": "Event not found.",
             "content": {
               "*/*": {
                 "schema": {
@@ -321,7 +329,7 @@
         }
       }
     },
-    "/event/create": {
+    "/api/event/create": {
       "post": {
         "tags": [
           "event-controller"
@@ -346,7 +354,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Participant"
+                "$ref": "#/components/schemas/Event"
               }
             }
           },
@@ -355,6 +363,9 @@
         "responses": {
           "200": {
             "description": "Event creation successful."
+          },
+          "401": {
+            "description": "Unauthorized."
           },
           "404": {
             "description": "Not Found",
@@ -399,7 +410,7 @@
         }
       }
     },
-    "/event/banner/add": {
+    "/api/event/banner/add": {
       "post": {
         "tags": [
           "image-controller"
@@ -466,12 +477,103 @@
           "required": true
         },
         "responses": {
-          "302": {
-            "description": "Redirect to /event/banner/{fileName}.",
+          "303": {
+            "description": "Redirect to /api/event/banner/{fileName}.",
             "content": {
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/RedirectView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedirectView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Invalid image file/file not an image.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Target directory creation failed.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/authenticate": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "summary": "Try to authenticate a user.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthCredentialsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Authentication was successful. Do a get request to get data.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication was unsuccessful.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
                 }
               }
             }
@@ -519,7 +621,7 @@
         }
       }
     },
-    "/admin/users/add": {
+    "/api/admin/users/add": {
       "post": {
         "tags": [
           "user-controller"
@@ -546,6 +648,9 @@
           "200": {
             "description": "New user adding successful."
           },
+          "401": {
+            "description": "Unauthenticated."
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -589,7 +694,7 @@
         }
       }
     },
-    "/signup/{eventId}": {
+    "/api/signup/{eventId}": {
       "get": {
         "tags": [
           "signup-controller"
@@ -621,7 +726,79 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Event"
+                  "$ref": "#/components/schemas/SignupEvent"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event was already held.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Signup not started/signup already ended/event full. See the message in response for details.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/signup/upcomingEvents/{days}": {
+      "get": {
+        "tags": [
+          "signup-controller"
+        ],
+        "summary": "Get a list of upcoming events at to selected days.",
+        "operationId": "getUpcomingEvents",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "path",
+            "description": "How many days into the future events are wanted.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The events requested.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupEvent"
                 }
               }
             }
@@ -669,7 +846,7 @@
         }
       }
     },
-    "/event/participants/{eventId}": {
+    "/api/event/participants/{eventId}": {
       "get": {
         "tags": [
           "event-controller"
@@ -698,11 +875,24 @@
         ],
         "responses": {
           "200": {
-            "description": "Participants of the requested event.",
+            "description": "Participants of the requested event. List can be empty.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Participant"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Participant"
+                  }
                 }
               }
             }
@@ -750,7 +940,7 @@
         }
       }
     },
-    "/event/get/{eventId}": {
+    "/api/event/get/{eventId}": {
       "get": {
         "tags": [
           "event-controller"
@@ -782,6 +972,16 @@
             "description": "Requested event.",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/Event"
                 }
@@ -831,7 +1031,7 @@
         }
       }
     },
-    "/event/banner/{fileName}": {
+    "/api/event/banner/{fileName}": {
       "get": {
         "tags": [
           "image-controller"
@@ -860,7 +1060,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Json: {'fileName': fileName}",
             "content": {
               "*/*": {
                 "schema": {
@@ -915,7 +1115,7 @@
         }
       }
     },
-    "/event/banner/get/{fileName}": {
+    "/api/event/banner/get/{fileName}": {
       "get": {
         "tags": [
           "image-controller"
@@ -926,6 +1126,7 @@
           {
             "name": "fileName",
             "in": "path",
+            "description": "File's name we want.",
             "required": true,
             "schema": {
               "type": "string"
@@ -934,6 +1135,7 @@
           {
             "name": "loggedInUser",
             "in": "query",
+            "description": "Automatically added currently logged in user.",
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/User"
@@ -942,7 +1144,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The file requested.",
             "content": {
               "image/png": {
                 "schema": {
@@ -974,7 +1176,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "File not found.",
             "content": {
               "*/*": {
                 "schema": {
@@ -1016,7 +1218,7 @@
         }
       }
     },
-    "/event/all/{user}": {
+    "/api/event/all/{user}": {
       "get": {
         "tags": [
           "event-controller"
@@ -1047,11 +1249,24 @@
         ],
         "responses": {
           "200": {
-            "description": "All events of the user.",
+            "description": "All events of the user. List can be empty.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  }
                 }
               }
             }
@@ -1099,7 +1314,79 @@
         }
       }
     },
-    "/admin/users/all": {
+    "/api/auth/creds/{id}": {
+      "get": {
+        "tags": [
+          "auth-controller"
+        ],
+        "summary": "Get needed login data so client side scripts can work.",
+        "operationId": "getCredentials",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id in cache the data was stored to (created during the post call).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthCredentialsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/all": {
       "get": {
         "tags": [
           "user-controller"
@@ -1127,6 +1414,19 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1170,7 +1470,7 @@
         }
       }
     },
-    "/admin/participants/{eventId}": {
+    "/api/admin/participants/{eventId}": {
       "get": {
         "tags": [
           "admin-controller"
@@ -1251,7 +1551,7 @@
         }
       }
     },
-    "/admin/participants/all": {
+    "/api/admin/participants/all": {
       "get": {
         "tags": [
           "admin-controller"
@@ -1323,7 +1623,7 @@
         }
       }
     },
-    "/admin/event/{userId}": {
+    "/api/admin/event/{userId}": {
       "get": {
         "tags": [
           "admin-controller"
@@ -1403,7 +1703,7 @@
         }
       }
     },
-    "/admin/event/all": {
+    "/api/admin/event/all": {
       "get": {
         "tags": [
           "admin-controller"
@@ -1475,7 +1775,7 @@
         }
       }
     },
-    "/signup/cancel/{eventId}/{participantId}": {
+    "/api/signup/cancel/{eventId}/{participantId}": {
       "delete": {
         "tags": [
           "signup-controller"
@@ -1515,7 +1815,7 @@
             "description": "Cancellation successful."
           },
           "404": {
-            "description": "Not Found",
+            "description": "Event not found",
             "content": {
               "*/*": {
                 "schema": {
@@ -1557,7 +1857,7 @@
         }
       }
     },
-    "/event/remove/{eventId}": {
+    "/api/event/remove/{eventId}": {
       "delete": {
         "tags": [
           "event-controller"
@@ -1592,6 +1892,9 @@
           "200": {
             "description": "Event deleted successfully."
           },
+          "401": {
+            "description": "Unauthorized."
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1635,7 +1938,7 @@
         }
       }
     },
-    "/admin/users/delete/{userId}": {
+    "/api/admin/users/delete/{userId}": {
       "delete": {
         "tags": [
           "user-controller"
@@ -1670,6 +1973,9 @@
           "200": {
             "description": "Delete was successful."
           },
+          "401": {
+            "description": "Unauthenticated."
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1713,7 +2019,7 @@
         }
       }
     },
-    "/admin/users/delete/all": {
+    "/api/admin/users/delete/all": {
       "delete": {
         "tags": [
           "user-controller"
@@ -1738,6 +2044,9 @@
         "responses": {
           "200": {
             "description": "Delete was successful."
+          },
+          "401": {
+            "description": "Unauthenticated."
           },
           "404": {
             "description": "Not Found",
@@ -1838,10 +2147,17 @@
             "format": "date-time"
           },
           "quotas": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object"
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
             }
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
           },
           "bannerImg": {
             "type": "string"
@@ -1936,6 +2252,12 @@
           "enabled": {
             "type": "boolean"
           },
+          "authorities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantedAuthority"
+            }
+          },
           "admin": {
             "type": "boolean"
           },
@@ -1947,12 +2269,6 @@
           },
           "accountNonLocked": {
             "type": "boolean"
-          },
-          "authorities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GrantedAuthority"
-            }
           }
         }
       },
@@ -2036,15 +2352,15 @@
           "displayName": {
             "type": "string"
           },
+          "autowireCapableBeanFactory": {
+            "$ref": "#/components/schemas/AutowireCapableBeanFactory"
+          },
           "applicationName": {
             "type": "string"
           },
           "startupDate": {
             "type": "integer",
             "format": "int64"
-          },
-          "autowireCapableBeanFactory": {
-            "$ref": "#/components/schemas/AutowireCapableBeanFactory"
           },
           "environment": {
             "$ref": "#/components/schemas/Environment"
@@ -2397,13 +2713,13 @@
       "Environment": {
         "type": "object",
         "properties": {
-          "defaultProfiles": {
+          "activeProfiles": {
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "activeProfiles": {
+          "defaultProfiles": {
             "type": "array",
             "items": {
               "type": "string"
@@ -2490,67 +2806,30 @@
               "contextPath": {
                 "type": "string"
               },
-              "attributeNames": {
-                "type": "object"
-              },
-              "servlets": {
-                "type": "object",
-                "deprecated": true
-              },
-              "servletNames": {
-                "type": "object",
-                "deprecated": true
-              },
-              "serverInfo": {
-                "type": "string"
-              },
-              "sessionTimeout": {
+              "effectiveMajorVersion": {
                 "type": "integer",
                 "format": "int32"
               },
-              "initParameterNames": {
-                "type": "object"
+              "servletContextName": {
+                "type": "string"
               },
-              "sessionCookieConfig": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "path": {
-                    "type": "string"
-                  },
-                  "comment": {
-                    "type": "string"
-                  },
-                  "domain": {
-                    "type": "string"
-                  },
-                  "secure": {
-                    "type": "boolean"
-                  },
-                  "maxAge": {
-                    "type": "integer",
-                    "format": "int32"
-                  },
-                  "httpOnly": {
-                    "type": "boolean"
-                  }
-                }
+              "effectiveMinorVersion": {
+                "type": "integer",
+                "format": "int32"
               },
               "servletRegistrations": {
                 "type": "object",
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
-                    "runAsRole": {
-                      "type": "string"
-                    },
                     "mappings": {
                       "type": "array",
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "runAsRole": {
+                      "type": "string"
                     },
                     "name": {
                       "type": "string"
@@ -2567,7 +2846,68 @@
                   }
                 }
               },
-              "servletContextName": {
+              "initParameterNames": {
+                "type": "object"
+              },
+              "virtualServerName": {
+                "type": "string"
+              },
+              "sessionCookieConfig": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "comment": {
+                    "type": "string"
+                  },
+                  "secure": {
+                    "type": "boolean"
+                  },
+                  "maxAge": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "httpOnly": {
+                    "type": "boolean"
+                  },
+                  "domain": {
+                    "type": "string"
+                  }
+                }
+              },
+              "sessionTrackingModes": {
+                "uniqueItems": true,
+                "type": "array",
+                "writeOnly": true,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "COOKIE",
+                    "URL",
+                    "SSL"
+                  ]
+                }
+              },
+              "effectiveSessionTrackingModes": {
+                "uniqueItems": true,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "COOKIE",
+                    "URL",
+                    "SSL"
+                  ]
+                }
+              },
+              "requestCharacterEncoding": {
+                "type": "string"
+              },
+              "responseCharacterEncoding": {
                 "type": "string"
               },
               "jspConfigDescriptor": {
@@ -2581,19 +2921,10 @@
                         "buffer": {
                           "type": "string"
                         },
-                        "urlPatterns": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "defaultContentType": {
+                        "deferredSyntaxAllowedAsLiteral": {
                           "type": "string"
                         },
                         "errorOnUndeclaredNamespace": {
-                          "type": "string"
-                        },
-                        "deferredSyntaxAllowedAsLiteral": {
                           "type": "string"
                         },
                         "scriptingInvalid": {
@@ -2602,10 +2933,16 @@
                         "trimDirectiveWhitespaces": {
                           "type": "string"
                         },
-                        "elIgnored": {
+                        "defaultContentType": {
                           "type": "string"
                         },
-                        "includeCodas": {
+                        "urlPatterns": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "includePreludes": {
                           "type": "array",
                           "items": {
                             "type": "string"
@@ -2617,11 +2954,14 @@
                         "isXml": {
                           "type": "string"
                         },
-                        "includePreludes": {
+                        "includeCodas": {
                           "type": "array",
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "elIgnored": {
+                          "type": "string"
                         }
                       }
                     }
@@ -2631,10 +2971,10 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "taglibLocation": {
+                        "taglibURI": {
                           "type": "string"
                         },
-                        "taglibURI": {
+                        "taglibLocation": {
                           "type": "string"
                         }
                       }
@@ -2642,16 +2982,9 @@
                   }
                 }
               },
-              "requestCharacterEncoding": {
-                "type": "string"
-              },
-              "responseCharacterEncoding": {
-                "type": "string"
-              },
-              "sessionTrackingModes": {
+              "defaultSessionTrackingModes": {
                 "uniqueItems": true,
                 "type": "array",
-                "writeOnly": true,
                 "items": {
                   "type": "string",
                   "enum": [
@@ -2693,40 +3026,23 @@
                   }
                 }
               },
-              "effectiveMajorVersion": {
-                "type": "integer",
-                "format": "int32"
+              "servletNames": {
+                "type": "object",
+                "deprecated": true
               },
-              "defaultSessionTrackingModes": {
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "COOKIE",
-                    "URL",
-                    "SSL"
-                  ]
-                }
+              "servlets": {
+                "type": "object",
+                "deprecated": true
               },
-              "effectiveMinorVersion": {
-                "type": "integer",
-                "format": "int32"
-              },
-              "virtualServerName": {
+              "serverInfo": {
                 "type": "string"
               },
-              "effectiveSessionTrackingModes": {
-                "uniqueItems": true,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "COOKIE",
-                    "URL",
-                    "SSL"
-                  ]
-                }
+              "attributeNames": {
+                "type": "object"
+              },
+              "sessionTimeout": {
+                "type": "integer",
+                "format": "int32"
               }
             },
             "writeOnly": true
@@ -2873,13 +3189,6 @@
           "propagateQueryProperties": {
             "type": "boolean"
           },
-          "attributes": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "writeOnly": true
-          },
           "attributesMap": {
             "type": "object",
             "additionalProperties": {
@@ -2889,10 +3198,74 @@
           "attributesCSV": {
             "type": "string",
             "writeOnly": true
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "writeOnly": true
+          }
+        }
+      },
+      "AuthCredentialsRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "SignupEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "place": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/Form"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "bannerImg": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthCredentialsResponse": {
+        "type": "object",
+        "properties": {
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
           }
         }
       }
     }
   }
 }
-```
+´´´
